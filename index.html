@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Nilai Rapor</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <h1>Nilai Rapor</h1>
+
+      <div class="header-actions">
+        <input
+          type="file"
+          id="csvFile"
+          accept=".csv,text/csv"
+          hidden
+        >
+
+        <button class="btn-secondary" id="importBtn">
+          Impor CSV
+        </button>
+
+        <button class="btn-primary" id="exportBtn">
+          Ekspor CSV
+        </button>
+      </div>
+    </header>
+
+    <!-- RINGKASAN -->
+    <section class="card">
+      <div class="section-heading">
+        <h2>Ringkasan Nilai</h2>
+      </div>
+
+      <div class="phase-grid">
+        <div class="summary-group">
+          <span class="phase-label">FASE E</span>
+
+          <div class="summary-grid">
+            <div class="metric">
+              <small>Semua mapel</small>
+              <strong id="eAll">-</strong>
+            </div>
+
+            <div class="metric">
+              <small>Eligible</small>
+              <strong class="eligible" id="eEligible">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-group">
+          <span class="phase-label">FASE F</span>
+
+          <div class="summary-grid">
+            <div class="metric">
+              <small>Semua mapel</small>
+              <strong id="fAll">-</strong>
+            </div>
+
+            <div class="metric">
+              <small>Eligible</small>
+              <strong class="eligible" id="fEligible">-</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="total-section">
+        <h3>Rata-rata Gabungan S1–S5</h3>
+
+        <div class="summary-grid">
+          <div class="metric">
+            <small>Semua mapel</small>
+            <strong id="totalAll">-</strong>
+          </div>
+
+          <div class="metric">
+            <small>Eligible</small>
+            <strong class="eligible" id="totalEligible">-</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASE E -->
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <span class="phase-label">FASE E</span>
+          <h2>Kelas 10</h2>
+        </div>
+
+        <span class="semester-info">Semester 1–2</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mata Pelajaran</th>
+              <th>S1</th>
+              <th>S2</th>
+            </tr>
+          </thead>
+          <tbody id="phaseE"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FASE F -->
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <span class="phase-label">FASE F</span>
+          <h2>Kelas 11–12</h2>
+        </div>
+
+        <span class="semester-info">Semester 3–5</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mata Pelajaran</th>
+              <th>S3</th>
+              <th>S4</th>
+              <th>S5</th>
+            </tr>
+          </thead>
+          <tbody id="phaseF"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GRAFIK -->
+    <section class="card">
+      <div class="section-heading">
+        <h2>Grafik Perkembangan</h2>
+      </div>
+
+      <div class="chart-box">
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="legend">
+        <span>
+          <i class="dot blue"></i>
+          Semua mapel
+        </span>
+
+        <span>
+          <i class="dot green"></i>
+          Eligible
+        </span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
