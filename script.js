@@ -774,7 +774,7 @@ function calculate() {
 
   const tkaCategory = document.getElementById("tkaCategory");
   const tkaAverage = getTKAAverage();
-  tkaCategory.className = `tka-average-category ${getTKACategoryClass(tkaAverage)}`;
+  tkaCategory.className = `tka-category-badge tka-average-category ${getTKACategoryClass(tkaAverage)}`;
   tkaCategory.textContent = getTKACategory(tkaAverage);
 
   renderReadOnlyTables();
