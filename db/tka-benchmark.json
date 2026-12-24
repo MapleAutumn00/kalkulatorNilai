@@ -1,5 +1,17 @@
 {
   "year": "2026/2027",
+  "mandatorySubjects": [
+    "Bahasa Indonesia",
+    "Bahasa Inggris",
+    "Matematika"
+  ],
+  "optionalSubjects": [
+    "Fisika",
+    "Kimia",
+    "Biologi",
+    "Matematika Tingkat Lanjut",
+    "Bahasa Inggris Tingkat Lanjut"
+  ],
   "subjects": {
     "Bahasa Indonesia": {
       "national": 500.29,

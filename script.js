@@ -41,19 +41,19 @@ const initialF = [
   ["Sejarah", [null, null, null]],
   ["Seni Budaya", [null, null, null]],
   ["Muatan Lokal", [null, null, null]],
-  ["Fisika", [null, null, null]],
-  ["Kimia", [null, null, null]],
   ["Biologi", [null, null, null]],
-  ["Matematika Tingkat Lanjut", [null, null, null]],
-  ["Informatika", [null, null, null]]
+  ["Kimia", [null, null, null]],
+  ["Fisika", [null, null, null]],
+  ["Informatika", [null, null, null]],
+  ["Matematika Tingkat Lanjut", [null, null, null]]
 ];
 
 const initialTKA = [
   ["Bahasa Indonesia", null],
   ["Bahasa Inggris", null],
   ["Matematika", null],
-  ["Matematika Tingkat Lanjut", null],
-  ["Fisika", null]
+  ["Mata Pelajaran Pilihan 1", null],
+  ["Mata Pelajaran Pilihan 2", null]
 ];
 
 let tkaBenchmarks = {
@@ -99,6 +99,13 @@ const comparisonVisibility = {
 let phaseE = cloneData(initialE);
 let phaseF = cloneData(initialF);
 let tka = cloneTKA(initialTKA);
+let tkaOptions = [
+  "Fisika",
+  "Kimia",
+  "Biologi",
+  "Matematika Tingkat Lanjut",
+  "Informatika"
+];
 
 function cloneData(data) {
   return data.map(subject => [
@@ -109,6 +116,11 @@ function cloneData(data) {
 
 function cloneTKA(data) {
   return data.map(subject => [subject[0], subject[1]]);
+}
+
+function isTKAPlaceholder(subjectName) {
+  return subjectName === "Mata Pelajaran Pilihan 1" ||
+    subjectName === "Mata Pelajaran Pilihan 2";
 }
 
 
@@ -190,6 +202,11 @@ document.querySelectorAll("[data-series]").forEach(input => {
   });
 });
 
+window.addEventListener("resize", () => {
+  drawChart();
+  drawComparisonChart();
+});
+
 csvFile.addEventListener("change", importCSV);
 
 
@@ -213,10 +230,14 @@ function renderTables() {
     tr.appendChild(numberCell);
 
     const nameCell = document.createElement("td");
-    const name = document.createElement("span");
-    name.className = "subject-name";
-    name.textContent = subject[0];
-    nameCell.appendChild(name);
+    if (i >= 3) {
+      nameCell.appendChild(createTKASelect(i));
+    } else {
+      const name = document.createElement("span");
+      name.className = "subject-name";
+      name.textContent = subject[0];
+      nameCell.appendChild(name);
+    }
     tr.appendChild(nameCell);
 
     const valueCell = document.createElement("td");
@@ -299,6 +320,64 @@ function renderTables() {
   });
 
   renderReadOnlyTables();
+}
+
+function createTKASelect(row) {
+  const select = document.createElement("select");
+  select.className = "tka-subject-select";
+  select.setAttribute("aria-label", `Mapel pilihan ${row - 2}`);
+
+  const placeholder = tka[row][0];
+
+  if (isTKAPlaceholder(placeholder)) {
+    const placeholderOption = document.createElement("option");
+    placeholderOption.value = placeholder;
+    placeholderOption.textContent = placeholder;
+    placeholderOption.selected = true;
+    placeholderOption.disabled = true;
+    select.appendChild(placeholderOption);
+  }
+
+  tkaOptions.forEach(optionName => {
+    const option = document.createElement("option");
+    option.value = optionName;
+    option.textContent = optionName;
+    option.selected = optionName === tka[row][0];
+    select.appendChild(option);
+  });
+
+  select.addEventListener("change", () => {
+    const nextSubject = select.value;
+    const isDuplicate = !isTKAPlaceholder(nextSubject) && tka.some((subject, index) =>
+      index !== row && subject[0] === nextSubject
+    );
+
+    if (isDuplicate) {
+      showToast("Mata pelajaran TKA tidak boleh dipilih dua kali.", "warning");
+      select.value = tka[row][0];
+      return;
+    }
+
+    tka[row][0] = nextSubject;
+    calculate();
+  });
+
+  return select;
+}
+
+function showToast(message, type = "info") {
+  const container = document.getElementById("toastContainer");
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+
+  setTimeout(() => {
+    toast.classList.remove("is-visible");
+    setTimeout(() => toast.remove(), 220);
+  }, 2800);
 }
 
 function renderReadOnlyTables() {
@@ -415,6 +494,15 @@ function renderComparisonTable() {
 
     tr.appendChild(createComparisonCell(name));
     tr.appendChild(createComparisonCell(score ?? "-"));
+
+    if (!benchmark) {
+      const unavailableCell = createComparisonCell("Data acuan belum tersedia");
+      unavailableCell.colSpan = 9;
+      tr.appendChild(unavailableCell);
+      body.appendChild(tr);
+      return;
+    }
+
     tr.appendChild(createComparisonCell(benchmark.national.toFixed(2).replace(".", ",")));
     tr.appendChild(createComparisonCell(formatDifference(score === null ? null : score - benchmark.national)));
     tr.appendChild(createComparisonCell(formatZScore(
@@ -462,9 +550,11 @@ function drawComparisonChart() {
 
   if (!series.length) return;
 
-  const labels = tka.map(subject => subject[0]);
+  const chartSubjects = tka.filter(subject => tkaBenchmarks[subject[0]]);
+  const labels = chartSubjects.map(subject => subject[0]);
+  const compactLabels = width < 760;
   const values = labels.flatMap(name => {
-    const score = tka.find(subject => subject[0] === name)[1];
+    const score = chartSubjects.find(subject => subject[0] === name)[1];
     const benchmark = tkaBenchmarks[name];
     return [
       comparisonVisibility.mine ? score : null,
@@ -507,7 +597,7 @@ function drawComparisonChart() {
 
   labels.forEach((label, index) => {
     const benchmark = tkaBenchmarks[label];
-    const score = tka[index][1];
+    const score = chartSubjects[index][1];
     const center = left + groupWidth * index + groupWidth / 2;
     const startX = center - (series.length * barWidth) / 2;
 
@@ -532,9 +622,20 @@ function drawComparisonChart() {
       }
     });
 
+    const displayLabel = compactLabels
+      ? {
+          "Bahasa Indonesia": "B. Indonesia",
+          "Bahasa Inggris": "B. Inggris",
+          "Matematika": "Matematika",
+          "Matematika Tingkat Lanjut": "Mat. Lanjutan",
+          "Fisika": "Fisika"
+        }[label] || label
+      : label.replace("Matematika Tingkat Lanjut", "Matematika Lanjutan");
+
+    ctx.font = compactLabels ? "10px Arial" : "11px Arial";
     ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
     ctx.textBaseline = "top";
-    ctx.fillText(label.replace("Matematika Tingkat Lanjut", "Matematika Tingkat Lanjut"), center, height - bottom + 10);
+    ctx.fillText(displayLabel, center, height - bottom + 10);
   });
 }
 
@@ -798,6 +899,12 @@ async function loadTKAData() {
       throw new Error("Format data TKA tidak valid.");
     }
 
+    if (Array.isArray(database.optionalSubjects) && database.optionalSubjects.length) {
+      tkaOptions = database.optionalSubjects.filter(subject =>
+        typeof subject === "string" && subject.trim() !== ""
+      );
+    }
+
     const nextBenchmarks = {};
     const nextStandardDeviations = {
       national: {},
@@ -819,6 +926,8 @@ async function loadTKAData() {
 
     tkaBenchmarks = nextBenchmarks;
     tkaStandardDeviations = nextStandardDeviations;
+    renderTables();
+    calculate();
     renderComparisonTable();
     drawComparisonChart();
   } catch (error) {
@@ -1063,30 +1172,76 @@ function importCSV(event) {
         value.trim().toLowerCase()
       );
 
-      const hasTKAColumn = header.length === 7 && header[6] === "nilai tka";
+      const hasTKAColumn =
+        (header.length === 7 || header.length === 9) &&
+        header[6] === "nilai tka";
+
+      const hasChoiceColumns =
+        header.length === 9 &&
+        header[7] === "mapel pilihan 1" &&
+        header[8] === "mapel pilihan 2";
 
       if (
-        (header.length !== 6 && !hasTKAColumn) ||
+        (![6, 7, 9].includes(header.length)) ||
+        (header.length === 7 && !hasTKAColumn) ||
+        (header.length === 9 && (!hasTKAColumn || !hasChoiceColumns)) ||
         expected.some((value, i) => header[i] !== value)
       ) {
         throw new Error(
-          "Format kolom tidak sesuai. Gunakan format Mata Pelajaran,S1,S2,S3,S4,S5,Nilai TKA."
+          "Format kolom tidak sesuai. Gunakan format rapor S1-S5, Nilai TKA, Mapel Pilihan 1, dan Mapel Pilihan 2."
         );
       }
 
       const newE = cloneData(initialE);
       const newF = cloneData(initialF);
-      const newTKA = hasTKAColumn ? cloneTKA(initialTKA) : cloneTKA(tka);
+      const newTKA = cloneTKA(tka);
+
+      if (hasChoiceColumns) {
+        const choiceRow = rows.find(row =>
+          String(row[0] ?? "").trim().toLowerCase() === "pilihan tka"
+        );
+
+        if (!choiceRow) {
+          throw new Error("Baris Pilihan TKA tidak ditemukan.");
+        }
+
+        const choiceNames = [choiceRow[7].trim(), choiceRow[8].trim()];
+        const mandatoryNames = new Set(newTKA.slice(0, 3).map(subject => subject[0]));
+
+        choiceNames.forEach((choiceName, choiceIndex) => {
+          if (isTKAPlaceholder(choiceName)) {
+            return;
+          }
+
+          if (!tkaOptions.includes(choiceName) || mandatoryNames.has(choiceName)) {
+            throw new Error(`Mapel Pilihan ${choiceIndex + 1} tidak tersedia di database TKA.`);
+          }
+        });
+
+        if (
+          !isTKAPlaceholder(choiceNames[0]) &&
+          !isTKAPlaceholder(choiceNames[1]) &&
+          choiceNames[0] === choiceNames[1]
+        ) {
+          throw new Error("Mapel Pilihan 1 dan Mapel Pilihan 2 tidak boleh sama.");
+        }
+
+        newTKA[3][0] = choiceNames[0];
+        newTKA[4][0] = choiceNames[1];
+      }
 
       const seen = new Set();
 
       const normalize = value =>
         value.trim().toLowerCase();
 
+      const normalizeCSVValue = value =>
+        String(value ?? "").trim().toLowerCase();
+
       for (let i = 1; i < rows.length; i++) {
         const row = rows[i];
 
-        const expectedColumns = hasTKAColumn ? 7 : 6;
+        const expectedColumns = hasChoiceColumns ? 9 : (hasTKAColumn ? 7 : 6);
 
         if (row.length !== expectedColumns) {
           throw new Error(
@@ -1096,6 +1251,10 @@ function importCSV(event) {
 
         const name = row[0].trim();
         const key = normalize(name);
+
+        if (hasChoiceColumns && key === "pilihan tka") {
+          continue;
+        }
 
         if (!name) {
           throw new Error(`Baris ${i + 1}: Nama mapel kosong.`);
@@ -1115,7 +1274,11 @@ function importCSV(event) {
           subject => normalize(subject[0]) === key
         );
 
-        if (eIndex === -1 && fIndex === -1) {
+        const tkaIndex = newTKA.findIndex(
+          subject => normalize(subject[0]) === key
+        );
+
+        if (eIndex === -1 && fIndex === -1 && tkaIndex === -1) {
           throw new Error(
             `Baris ${i + 1}: Mapel "${name}" tidak dikenal.`
           );
@@ -1163,6 +1326,15 @@ function importCSV(event) {
           }
         }
 
+        // Mapel pilihan TKA boleh tidak ada di rapor.
+        if (eIndex === -1 && fIndex === -1 && tkaIndex !== -1) {
+          if (values.some(value => value !== null)) {
+            throw new Error(
+              `Mapel TKA "${name}" tidak tersedia di kolom nilai rapor.`
+            );
+          }
+        }
+
         // Jika mapel ada di kedua fase, isi kedua fase sekaligus.
         if (eIndex !== -1) {
           newE[eIndex][1] = [
@@ -1180,9 +1352,6 @@ function importCSV(event) {
         }
 
         if (hasTKAColumn) {
-          const tkaIndex = newTKA.findIndex(
-            subject => normalize(subject[0]) === key
-          );
           const rawTKA = row[6].trim();
 
           if (rawTKA !== "" && rawTKA !== "-") {
@@ -1246,7 +1415,17 @@ function importCSV(event) {
 
 function exportCSV() {
   const rows = [
-    ["Mata Pelajaran", "S1", "S2", "S3", "S4", "S5", "Nilai TKA"]
+    [
+      "Mata Pelajaran",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "Nilai TKA",
+      "Mapel Pilihan 1",
+      "Mapel Pilihan 2"
+    ]
   ];
 
   // Gabungkan semua mapel tanpa duplikasi.
@@ -1259,6 +1438,13 @@ function exportCSV() {
   });
 
   phaseF.forEach(subject => {
+    if (!subjects.includes(subject[0])) {
+      subjects.push(subject[0]);
+    }
+  });
+
+  // Mapel pilihan TKA tetap diekspor walaupun tidak ada di rapor.
+  tka.forEach(subject => {
     if (!subjects.includes(subject[0])) {
       subjects.push(subject[0]);
     }
@@ -1283,6 +1469,18 @@ function exportCSV() {
       ...values.map(value => value ?? "-")
     ]);
   });
+
+  rows.push([
+    "Pilihan TKA",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    tka[3]?.[0] ?? "-",
+    tka[4]?.[0] ?? "-"
+  ]);
 
   // Bungkus setiap kolom dengan tanda kutip agar aman
   // untuk nama mapel yang mengandung koma atau tanda kutip.
