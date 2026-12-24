@@ -1,0 +1,55 @@
+{
+  "year": "2025/2026",
+  "subjects": {
+    "Bahasa Indonesia": {
+      "national": 500.29,
+      "province": 465.52,
+      "city": 517.53,
+      "standardDeviation": {
+        "national": 91.95,
+        "province": 87.12,
+        "city": 98.62
+      }
+    },
+    "Bahasa Inggris": {
+      "national": 547.96,
+      "province": 528.11,
+      "city": 576.29,
+      "standardDeviation": {
+        "national": 88.10,
+        "province": 81.22,
+        "city": 98.90
+      }
+    },
+    "Matematika": {
+      "national": 492.21,
+      "province": 477.21,
+      "city": 494.68,
+      "standardDeviation": {
+        "national": 71.62,
+        "province": 69.24,
+        "city": 70.24
+      }
+    },
+    "Matematika Tingkat Lanjut": {
+      "national": 523.03,
+      "province": 509.81,
+      "city": 534.85,
+      "standardDeviation": {
+        "national": 78.55,
+        "province": 79.51,
+        "city": 72.43
+      }
+    },
+    "Fisika": {
+      "national": 503.33,
+      "province": 492.86,
+      "city": 522.09,
+      "standardDeviation": {
+        "national": 82.19,
+        "province": 84.76,
+        "city": 75.07
+      }
+    }
+  }
+}

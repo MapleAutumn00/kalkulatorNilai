@@ -56,7 +56,7 @@ const initialTKA = [
   ["Fisika", null]
 ];
 
-const tkaBenchmarks = {
+let tkaBenchmarks = {
   "Bahasa Indonesia": { national: 500.29, province: 465.52, city: 517.53 },
   "Bahasa Inggris": { national: 547.96, province: 528.11, city: 576.29 },
   "Matematika": { national: 492.21, province: 477.21, city: 494.68 },
@@ -65,7 +65,7 @@ const tkaBenchmarks = {
 };
 
 // Isi standar deviasi setelah datanya tersedia agar Z-score dapat dihitung.
-const tkaStandardDeviations = {
+let tkaStandardDeviations = {
   national: {
     "Bahasa Indonesia": 91.95,
     "Bahasa Inggris": 88.10,
@@ -783,6 +783,49 @@ function calculate() {
   drawComparisonChart();
 }
 
+async function loadTKAData() {
+  try {
+    const response = await fetch("db/tka-benchmark.json", { cache: "no-store" });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const database = await response.json();
+    const subjects = database.subjects;
+
+    if (!subjects || typeof subjects !== "object") {
+      throw new Error("Format data TKA tidak valid.");
+    }
+
+    const nextBenchmarks = {};
+    const nextStandardDeviations = {
+      national: {},
+      province: {},
+      city: {}
+    };
+
+    Object.entries(subjects).forEach(([name, data]) => {
+      nextBenchmarks[name] = {
+        national: Number(data.national),
+        province: Number(data.province),
+        city: Number(data.city)
+      };
+
+      nextStandardDeviations.national[name] = Number(data.standardDeviation.national);
+      nextStandardDeviations.province[name] = Number(data.standardDeviation.province);
+      nextStandardDeviations.city[name] = Number(data.standardDeviation.city);
+    });
+
+    tkaBenchmarks = nextBenchmarks;
+    tkaStandardDeviations = nextStandardDeviations;
+    renderComparisonTable();
+    drawComparisonChart();
+  } catch (error) {
+    console.warn("Data db TKA tidak dapat dimuat. Menggunakan data bawaan.", error.message);
+  }
+}
+
 
 // =====================================
 // GRAFIK
@@ -1274,5 +1317,6 @@ function exportCSV() {
 
 renderTables();
 calculate();
+loadTKAData();
 
 window.addEventListener("resize", drawChart);
