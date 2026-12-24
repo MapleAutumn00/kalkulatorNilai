@@ -1,4 +1,6 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
 :root {
   --bg: #f8f6f1;
   --card: #ffffff;
@@ -460,4 +462,824 @@ canvas {
   .header-actions {
     display: none;
   }
+}
+
+/* ==================================================
+   KOMPONEN TAMBAHAN RAPOR, TKA, TAB, DAN POPUP
+   ================================================== */
+
+.section-heading {
+  gap: 12px;
+}
+
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5ebf1;
+}
+
+.tab-button {
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: #7b8da1;
+  box-shadow: none;
+}
+
+.tab-button:hover,
+.tab-button.active {
+  transform: none;
+  color: #4b91cf;
+  background: #eaf4fd;
+  border-bottom-color: #4b91cf;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.tka-panel > .card:first-child {
+  background: linear-gradient(135deg, #ffffff 0%, #f7fbff 100%);
+}
+
+.tka-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.tka-panel > .card:first-child .metric strong {
+  color: #1e3a8a;
+}
+
+.tka-category-badge,
+.tka-average-category {
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.tka-category-badge {
+  min-width: 82px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.tka-average-category {
+  width: fit-content;
+  padding: 4px 10px;
+  font-size: 19px;
+}
+
+.home-badge-baik {
+  color: #15803d;
+  background-color: #e3f6e8;
+  border-color: #c5ebd0;
+}
+
+.home-badge-memadai {
+  color: #d48806;
+  background-color: #fff6de;
+  border-color: #fbe6ae;
+}
+
+.home-badge-kurang {
+  color: #dc2626;
+  background-color: #fde8e8;
+  border-color: #f9c9c9;
+}
+
+.home-badge-istimewa {
+  color: #000000;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.home-badge-empty {
+  color: #94a3b8;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.report-table-secondary {
+  margin-top: 16px;
+}
+
+.comparison-note {
+  margin: -4px 0 16px;
+  padding: 10px 12px;
+  border-left: 3px solid #2563eb;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #728197;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.comparison-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.comparison-toggle {
+  --series-color: #64748b;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 13px 7px 11px;
+  border: 1px solid #dce5ed;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.comparison-toggle:hover {
+  transform: none;
+  filter: none;
+}
+
+.comparison-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.comparison-toggle::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--series-color);
+}
+
+.comparison-toggle:not(.is-active) {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.comparison-toggle.is-active {
+  color: #1e293b;
+  background: #f8fafc;
+}
+
+.comparison-toggle:focus-within {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.mine-toggle {
+  --series-color: #f59e0b;
+  border-color: #f6c453;
+}
+
+.national-toggle {
+  --series-color: #1e3a8a;
+  border-color: #8da0ca;
+}
+
+.province-toggle {
+  --series-color: #2563eb;
+  border-color: #91b4f5;
+}
+
+.city-toggle {
+  --series-color: #93bff7;
+  border-color: #bfdbfe;
+}
+
+.comparison-toggle.is-active.mine-toggle {
+  background: #fff8e7;
+}
+
+.comparison-toggle.is-active.national-toggle {
+  background: #eef2ff;
+}
+
+.comparison-toggle.is-active.province-toggle {
+  background: #eff6ff;
+}
+
+.comparison-toggle.is-active.city-toggle {
+  background: #f0f9ff;
+}
+
+.comparison-chart-box {
+  position: relative;
+  width: 100%;
+  min-height: 390px;
+  overflow: hidden;
+  margin: 4px 0 18px;
+  padding: 14px 12px 8px;
+  border: 1px solid #e1ebf5;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(239, 246, 255, 0.92), rgba(255, 255, 255, 0.98)),
+    #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 22px rgba(78, 117, 154, 0.08);
+}
+
+#comparisonChart {
+  width: 100%;
+  height: 370px;
+  display: block;
+}
+
+.comparison-table-wrap {
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.comparison-table-wrap table {
+  min-width: 1280px;
+}
+
+.comparison-table-wrap th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f5f8fb;
+  padding: 13px 12px;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+}
+
+.comparison-table-wrap td {
+  min-width: 92px;
+  padding: 12px;
+  white-space: nowrap;
+}
+
+.comparison-table-wrap th:first-child,
+.comparison-table-wrap td:first-child {
+  min-width: 205px;
+}
+
+.comparison-table-wrap td:nth-child(5),
+.comparison-table-wrap td:nth-child(8),
+.comparison-table-wrap td:nth-child(11) {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.value-modal {
+  width: min(1050px, calc(100% - 28px));
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #f8fafd;
+  color: var(--text);
+  box-shadow: 0 18px 55px rgba(53, 70, 90, 0.25);
+}
+
+.value-modal::backdrop {
+  background: rgba(53, 70, 90, 0.5);
+}
+
+.modal-content {
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  padding: 22px;
+}
+
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-heading h2 {
+  margin: 0;
+  color: #35465a;
+  font-size: 19px;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7b8da1;
+  font-size: 25px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.modal-close:hover {
+  transform: none;
+  background: #eef4f9;
+}
+
+.modal-card {
+  margin-bottom: 12px;
+}
+
+.modal-card:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 750px) {
+  .tab-button {
+    flex: 1;
+    padding: 9px 12px;
+  }
+
+  .tka-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content {
+    padding: 14px;
+  }
+}
+
+/* REFERENSI VISUAL TABEL NILAI */
+
+body {
+  font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+}
+
+#tkaSubjectsView {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+#tkaSubjectsView th,
+#tkaSubjectsView td {
+  border-left: 0;
+  border-right: 0;
+}
+
+#tkaSubjectsView th {
+  padding: 15px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #f7f8fb;
+  color: #182033;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#tkaSubjectsView td {
+  padding: 17px 16px;
+  background: #ffffff;
+  color: #182033;
+  font-size: 14px;
+}
+
+#tkaSubjectsView th:first-child,
+#tkaSubjectsView td:first-child {
+  width: 9%;
+  min-width: 52px;
+  text-align: center;
+}
+
+#tkaSubjectsView th:nth-child(2),
+#tkaSubjectsView td:nth-child(2) {
+  width: 43%;
+  min-width: 210px;
+  text-align: left;
+}
+
+#tkaSubjectsView th:nth-child(3),
+#tkaSubjectsView td:nth-child(3),
+#tkaSubjectsView th:nth-child(4),
+#tkaSubjectsView td:nth-child(4) {
+  width: 24%;
+  min-width: 130px;
+  text-align: center;
+}
+
+#tkaSubjectsView .tka-score-cell {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+#tkaSubjectsView tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* TOGGLE TEMA */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid #e1e7ee;
+  border-radius: 999px;
+  color: #62758a;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.theme-toggle:hover {
+  transform: none;
+}
+
+.theme-toggle-icon {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: #526f94;
+  font-size: 14px;
+}
+
+body[data-theme="light"] {
+  background: #f8f6f1;
+  color: #35465a;
+}
+
+body[data-theme="dark"] {
+  --bg: #171c24;
+  --card: #202733;
+  --text: #e2e7ef;
+  --muted: #9aa6b7;
+  --primary: #7c9fc9;
+  --border: #343e4d;
+  --green: #72b7a0;
+  background: #171c24;
+  color: #e2e7ef;
+}
+
+body[data-theme="dark"] .header,
+body[data-theme="dark"] .tab-nav {
+  border-color: #343e4d;
+  background: #202733;
+}
+
+body[data-theme="dark"] .theme-toggle {
+  border-color: #3b4657;
+  color: #c7d1df;
+  background: #202733;
+}
+
+body[data-theme="dark"] .theme-toggle-icon {
+  color: #1e293b;
+  background: #f8d477;
+}
+
+body[data-theme="dark"] .card {
+  border-color: #303a49;
+  background: #202733;
+}
+
+body[data-theme="dark"] .metric {
+  border-color: #343f4f;
+  background: #252e3b;
+}
+
+body[data-theme="dark"] .section-heading h2,
+body[data-theme="dark"] .modal-heading h2,
+body[data-theme="dark"] .subject-name {
+  color: #e8edf5;
+}
+
+body[data-theme="dark"] h3,
+body[data-theme="dark"] .metric small,
+body[data-theme="dark"] .legend {
+  color: #9aa6b7;
+}
+
+body[data-theme="dark"] .table-wrap {
+  border-color: #343e4d;
+  background: #202733;
+}
+
+body[data-theme="dark"] th {
+  color: #b5c0cf;
+  background: #293240;
+  border-bottom-color: #343e4d;
+}
+
+body[data-theme="dark"] td {
+  color: #c0cad7;
+  background: #202733;
+  border-bottom-color: #343e4d;
+}
+
+body[data-theme="dark"] #tkaSubjectsView th,
+body[data-theme="dark"] #tkaSubjectsView td {
+  color: #e2e7ef;
+  background: #202733;
+  border-bottom-color: #343e4d;
+}
+
+body[data-theme="dark"] #tkaSubjectsView th {
+  background: #293240;
+}
+
+body[data-theme="dark"] .comparison-note {
+  color: #b4c0d0;
+  background: #263345;
+  border-left-color: #7898bf;
+}
+
+body[data-theme="dark"] .comparison-controls {
+  border-color: #343e4d;
+  background: #1d2430;
+}
+
+body[data-theme="dark"] .comparison-chart-box {
+  border-color: #354253;
+  background: linear-gradient(180deg, #252f3d, #202733);
+}
+
+body[data-theme="dark"] .value-modal {
+  border-color: #35404f;
+  background: #202733;
+}
+
+body[data-theme="dark"] .modal-close {
+  color: #aab6c6;
+}
+
+@media (max-width: 750px) {
+  .header {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    flex: 1 1 100%;
+  }
+
+  .theme-toggle {
+    margin-left: auto;
+  }
+}
+
+/* SEMUA TABEL NILAI MENGIKUTI GAYA REFERENSI */
+
+#phaseEView,
+#phaseFView {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+#phaseEView th,
+#phaseEView td,
+#phaseFView th,
+#phaseFView td {
+  border-left: 0;
+  border-right: 0;
+}
+
+#phaseEView th,
+#phaseFView th {
+  padding: 14px 15px;
+  border: 0;
+  background: #f7f8fb;
+  color: #182033;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#phaseEView td,
+#phaseFView td {
+  padding: 14px 15px;
+  background: #ffffff;
+  color: #182033;
+  font-size: 13px;
+}
+
+#phaseEView th:first-child,
+#phaseEView td:first-child,
+#phaseFView th:first-child,
+#phaseFView td:first-child {
+  width: 9%;
+  min-width: 52px;
+  text-align: center;
+}
+
+#phaseEView th:nth-child(2),
+#phaseEView td:nth-child(2),
+#phaseFView th:nth-child(2),
+#phaseFView td:nth-child(2) {
+  width: 43%;
+  min-width: 190px;
+  text-align: left;
+}
+
+#phaseEView tbody tr:last-child td,
+#phaseFView tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#comparisonRows td:first-child {
+  color: #7b8da1;
+  font-weight: 500;
+  text-align: center;
+}
+
+.comparison-table-wrap th:first-child,
+.comparison-table-wrap td:first-child {
+  width: 58px;
+  min-width: 58px;
+  text-align: center;
+}
+
+.comparison-table-wrap th:nth-child(2),
+.comparison-table-wrap td:nth-child(2) {
+  min-width: 205px;
+  text-align: left;
+}
+
+.comparison-table-wrap td:nth-child(6),
+.comparison-table-wrap td:nth-child(9),
+.comparison-table-wrap td:nth-child(12) {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+body[data-theme="dark"] #phaseEView th,
+body[data-theme="dark"] #phaseFView th {
+  color: #b5c0cf;
+  background: #293240;
+}
+
+body[data-theme="dark"] #phaseEView td,
+body[data-theme="dark"] #phaseFView td {
+  color: #c0cad7;
+  background: #202733;
+  border-bottom-color: #343e4d;
+}
+
+/* OVERRIDE TERAKHIR UNTUK ELEMEN TERANG YANG MASIH TERSISA */
+
+body[data-theme="dark"] .comparison-controls {
+  border-color: #343e4d;
+  background: #1d2430;
+}
+
+body[data-theme="dark"] .comparison-toggle {
+  color: #bdc8d7;
+  background: #252e3b;
+  border-color: #3b4657;
+}
+
+body[data-theme="dark"] .comparison-toggle.is-active {
+  color: #e4eaf3;
+  background: #303b4b;
+}
+
+body[data-theme="dark"] .comparison-toggle.is-active.mine-toggle {
+  background: #3b3428;
+}
+
+body[data-theme="dark"] .comparison-toggle.is-active.national-toggle,
+body[data-theme="dark"] .comparison-toggle.is-active.province-toggle,
+body[data-theme="dark"] .comparison-toggle.is-active.city-toggle {
+  background: #29384b;
+}
+
+body[data-theme="dark"] .comparison-table-wrap {
+  border-color: #35404f;
+  background: #202733;
+}
+
+body[data-theme="dark"] .comparison-table-wrap th {
+  color: #b5c0cf;
+  background: #293240;
+  border-bottom-color: #343e4d;
+}
+
+body[data-theme="dark"] .comparison-table-wrap td {
+  color: #c0cad7;
+  background: #202733;
+  border-bottom-color: #343e4d;
+}
+
+body[data-theme="dark"] .comparison-table-wrap tbody tr:hover td {
+  background: #252f3d;
+}
+
+body[data-theme="dark"] .report-table-secondary,
+body[data-theme="dark"] .table-wrap {
+  background: #202733;
+}
+
+body[data-theme="dark"] #tkaSubjectsView th,
+body[data-theme="dark"] #phaseEView th,
+body[data-theme="dark"] #phaseFView th {
+  color: #b5c0cf;
+  background: #293240;
+}
+
+body[data-theme="dark"] #tkaSubjectsView td,
+body[data-theme="dark"] #phaseEView td,
+body[data-theme="dark"] #phaseFView td {
+  color: #c0cad7;
+  background: #202733;
+}
+
+body[data-theme="dark"] .modal-card,
+body[data-theme="dark"] .modal-content {
+  background: #202733;
+}
+
+/* Kartu utama TKA memiliki selector lebih spesifik, jadi perlu override khusus. */
+body[data-theme="dark"] .tka-panel > .card,
+body[data-theme="dark"] .tka-panel > .card:first-child {
+  border-color: #303a49;
+  background: #202733;
+  color: #e2e7ef;
+}
+
+body[data-theme="dark"] .tka-panel > .card:first-child .section-heading h2,
+body[data-theme="dark"] .tka-panel > .card:first-child .metric small {
+  color: #e8edf5;
+}
+
+body[data-theme="dark"] .btn-secondary {
+  border-color: #3a4555;
+  color: #c7d1df;
+  background: #252e3b;
+}
+
+body[data-theme="dark"] .btn-secondary:hover {
+  background: #303b4b;
+}
+
+/* DETAIL TEMA GELAP TKA */
+
+body[data-theme="dark"] .home-badge-istimewa {
+  color: #ffffff;
+  background: transparent;
+  border-color: transparent;
+}
+
+body[data-theme="dark"] .tka-panel > .card:first-child .metric strong:not(.tka-average-category) {
+  color: #e8edf5;
+}
+
+.metric strong.tka-average-category {
+  display: inline-block;
+  width: fit-content;
+  min-width: 82px;
+  margin-top: 7px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+body[data-theme="dark"] .metric strong.tka-average-category.home-badge-baik {
+  color: #15803d;
+  background-color: #e3f6e8;
+  border-color: #c5ebd0;
+}
+
+body[data-theme="dark"] .metric strong.tka-average-category.home-badge-memadai {
+  color: #d48806;
+  background-color: #fff6de;
+  border-color: #fbe6ae;
+}
+
+body[data-theme="dark"] .metric strong.tka-average-category.home-badge-kurang {
+  color: #dc2626;
+  background-color: #fde8e8;
+  border-color: #f9c9c9;
+}
+
+body[data-theme="dark"] .metric strong.tka-average-category.home-badge-istimewa {
+  color: #ffffff;
+  background: transparent;
+  border-color: transparent;
+}
+
+.comparison-table-wrap + .comparison-note {
+  margin-top: 16px;
+  margin-bottom: 0;
 }

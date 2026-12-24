@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kalkulator Rapor</title>
-  <!-- <link rel="stylesheet" href="styleUPDATE.css"> -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styleUPDATE.css">
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -27,12 +26,26 @@
           Ekspor CSV
         </button>
       </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="true">
+        <span class="theme-toggle-icon" aria-hidden="true">☼</span>
+        <span id="themeToggleLabel">Tema terang</span>
+      </button>
     </header>
 
+    <nav class="tab-nav" aria-label="Navigasi utama">
+      <button class="tab-button active" type="button" data-tab="rapor">Rapor</button>
+      <button class="tab-button" type="button" data-tab="tka">TKA</button>
+    </nav>
+
     <!-- RINGKASAN -->
+    <div class="tab-panel active" id="raporTab">
     <section class="card">
       <div class="section-heading">
         <h2>Ringkasan Nilai</h2>
+        <button class="btn-secondary" id="reportBtn" type="button">
+          Masukkan Nilai Rapor
+        </button>
       </div>
 
       <div class="phase-grid">
@@ -82,12 +95,135 @@
             <small>Mapel Pendukung Eligible</small>
             <strong class="eligible" id="totalEligible">-</strong>
           </div>
+
         </div>
       </div>
     </section>
 
-    <!-- FASE E -->
     <section class="card">
+      <div class="section-heading"><h2>Nilai Rapor</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Mata Pelajaran</th><th>S1</th><th>S2</th></tr></thead>
+          <tbody id="phaseEView"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap report-table-secondary">
+        <table>
+          <thead><tr><th>No</th><th>Mata Pelajaran</th><th>S3</th><th>S4</th><th>S5</th></tr></thead>
+          <tbody id="phaseFView"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading"><h2>Grafik Perkembangan</h2></div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+      <div class="legend">
+        <span><i class="dot blue"></i>Semua mapel</span>
+        <span><i class="dot green"></i>Eligible</span>
+      </div>
+    </section>
+    </div>
+
+    <!-- NILAI TKA -->
+    <div class="tab-panel tka-panel" id="tkaTab" hidden>
+    <section class="card">
+      <div class="section-heading">
+        <h2>Nilai TKA</h2>
+        <button class="btn-secondary" id="tkaBtn" type="button">
+          Masukkan Nilai TKA
+        </button>
+      </div>
+
+      <div class="tka-summary">
+        <div class="metric">
+          <small>Rata-rata Nilai TKA</small>
+          <strong id="tkaAverage">-</strong>
+        </div>
+
+        <div class="metric">
+          <small>Kategori Rata-rata TKA</small>
+          <strong id="tkaCategory">-</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="card">
+      <div class="section-heading"><h2>Daftar Nilai TKA</h2></div>
+      <div class="table-wrap">
+        <table>
+              <thead><tr><th>No</th><th>Mata Pelajaran</th><th>Nilai Akhir</th><th>Kategori</th></tr></thead>
+          <tbody id="tkaSubjectsView"></tbody>
+        </table>
+      </div>
+    </section>
+
+        <section class="card">
+          <div class="section-heading"><h2>Perbandingan Nilai TKA</h2></div>
+          
+          <div class="comparison-controls" aria-label="Tampilkan atau sembunyikan data grafik">
+            <label class="comparison-toggle mine-toggle">
+              <input type="checkbox" data-series="mine" checked>
+              <span>Nilai</span>
+            </label>
+            <label class="comparison-toggle national-toggle">
+              <input type="checkbox" data-series="national" checked>
+              <span>Nasional</span>
+            </label>
+            <label class="comparison-toggle province-toggle">
+              <input type="checkbox" data-series="province" checked>
+              <span>NTB</span>
+            </label>
+            <label class="comparison-toggle city-toggle">
+              <input type="checkbox" data-series="city" checked>
+              <span>Kota Mataram</span>
+            </label>
+          </div>
+          
+          <div class="comparison-chart-box">
+            <canvas id="comparisonChart"></canvas>
+          </div>
+          
+          <div class="table-wrap comparison-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Mata Pelajaran</th>
+                  <th>Nilai</th>
+                  <th>Nasional</th>
+                  <th>Selisih</th>
+                  <th>Z-Nasional</th>
+                  <th>NTB</th>
+                  <th>Selisih</th>
+                  <th>Z-Provinsi</th>
+                  <th>Kota Mataram</th>
+                  <th>Selisih</th>
+                  <th>Z-Kota Mataram</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonRows"></tbody>
+            </table>
+          </div>
+          <p class="comparison-note">
+            Z-score menunjukkan posisi nilai anda terhadap rata-rata dan standar deviasi
+            masing-masing wilayah. Nilai positif berarti di atas rata-rata.
+          </p>
+        </section>
+      </div>
+
+    <!-- POPUP INPUT NILAI RAPOR -->
+    <dialog class="value-modal" id="reportModal">
+      <div class="modal-content">
+        <div class="modal-heading">
+          <h2>Masukkan Nilai Rapor</h2>
+          <button class="modal-close" type="button" data-close="reportModal" aria-label="Tutup">&times;</button>
+        </div>
+
+    <!-- FASE E -->
+    <section class="card modal-card">
       <div class="section-heading">
         <div>
           <span class="phase-label">KELAS 10</span>
@@ -98,6 +234,7 @@
         <table>
           <thead>
             <tr>
+              <th>No</th>
               <th>Mata Pelajaran</th>
               <th>S1</th>
               <th>S2</th>
@@ -109,7 +246,7 @@
     </section>
 
     <!-- FASE F -->
-    <section class="card">
+    <section class="card modal-card">
       <div class="section-heading">
         <div>
           <span class="phase-label">KELAS 11–12</span>
@@ -120,6 +257,7 @@
         <table>
           <thead>
             <tr>
+              <th>No</th>
               <th>Mata Pelajaran</th>
               <th>S3</th>
               <th>S4</th>
@@ -131,28 +269,34 @@
       </div>
     </section>
 
-    <!-- GRAFIK -->
-    <section class="card">
-      <div class="section-heading">
-        <h2>Grafik Perkembangan</h2>
       </div>
+    </dialog>
 
-      <div class="chart-box">
-        <canvas id="chart"></canvas>
+    <!-- POPUP INPUT NILAI TKA -->
+    <dialog class="value-modal" id="tkaModal">
+      <div class="modal-content">
+        <div class="modal-heading">
+          <h2>Masukkan Nilai TKA</h2>
+          <button class="modal-close" type="button" data-close="tkaModal" aria-label="Tutup">&times;</button>
+        </div>
+
+        <section class="card modal-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Mata Pelajaran</th>
+                  <th>Nilai</th>
+                  <th>Kategori</th>
+                </tr>
+              </thead>
+              <tbody id="tkaSubjects"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-
-      <div class="legend">
-        <span>
-          <i class="dot blue"></i>
-          Semua mapel
-        </span>
-
-        <span>
-          <i class="dot green"></i>
-          Eligible
-        </span>
-      </div>
-    </section>
+    </dialog>
 
   </div>
 </body>

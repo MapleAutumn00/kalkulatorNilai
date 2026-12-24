@@ -48,14 +48,67 @@ const initialF = [
   ["Informatika", [null, null, null]]
 ];
 
+const initialTKA = [
+  ["Bahasa Indonesia", null],
+  ["Bahasa Inggris", null],
+  ["Matematika", null],
+  ["Matematika Tingkat Lanjut", null],
+  ["Fisika", null]
+];
+
+const tkaBenchmarks = {
+  "Bahasa Indonesia": { national: 500.29, province: 465.52, city: 517.53 },
+  "Bahasa Inggris": { national: 547.96, province: 528.11, city: 576.29 },
+  "Matematika": { national: 492.21, province: 477.21, city: 494.68 },
+  "Matematika Tingkat Lanjut": { national: 523.03, province: 509.81, city: 534.85 },
+  "Fisika": { national: 503.33, province: 492.86, city: 522.09 }
+};
+
+// Isi standar deviasi setelah datanya tersedia agar Z-score dapat dihitung.
+const tkaStandardDeviations = {
+  national: {
+    "Bahasa Indonesia": 91.95,
+    "Bahasa Inggris": 88.10,
+    "Matematika": 71.62,
+    "Matematika Tingkat Lanjut": 78.55,
+    "Fisika": 82.19
+  },
+  province: {
+    "Bahasa Indonesia": 87.12,
+    "Bahasa Inggris": 81.22,
+    "Matematika": 69.24,
+    "Matematika Tingkat Lanjut": 79.51,
+    "Fisika": 84.76
+  },
+  city: {
+    "Bahasa Indonesia": 98.62,
+    "Bahasa Inggris": 98.90,
+    "Matematika": 70.24,
+    "Matematika Tingkat Lanjut": 72.43,
+    "Fisika": 75.07
+  }
+};
+
+const comparisonVisibility = {
+  mine: true,
+  national: true,
+  province: true,
+  city: true
+};
+
 let phaseE = cloneData(initialE);
 let phaseF = cloneData(initialF);
+let tka = cloneTKA(initialTKA);
 
 function cloneData(data) {
   return data.map(subject => [
     subject[0],
     [...subject[1]]
   ]);
+}
+
+function cloneTKA(data) {
+  return data.map(subject => [subject[0], subject[1]]);
 }
 
 
@@ -66,12 +119,76 @@ function cloneData(data) {
 const csvFile = document.getElementById("csvFile");
 const importBtn = document.getElementById("importBtn");
 const exportBtn = document.getElementById("exportBtn");
+const reportBtn = document.getElementById("reportBtn");
+const tkaBtn = document.getElementById("tkaBtn");
+const reportModal = document.getElementById("reportModal");
+const tkaModal = document.getElementById("tkaModal");
+const comparisonChart = document.getElementById("comparisonChart");
+const themeToggle = document.getElementById("themeToggle");
+const themeToggleLabel = document.getElementById("themeToggleLabel");
+
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  document.body.dataset.theme = isLight ? "light" : "dark";
+  themeToggle.setAttribute("aria-pressed", String(isLight));
+  themeToggleLabel.textContent = isLight ? "Tema gelap" : "Tema terang";
+  drawChart();
+  drawComparisonChart();
+}
+
+const savedTheme = localStorage.getItem("rapor-theme") || "light";
+applyTheme(savedTheme);
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.body.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem("rapor-theme", nextTheme);
+  applyTheme(nextTheme);
+});
 
 importBtn.addEventListener("click", () => {
   csvFile.click();
 });
 
 exportBtn.addEventListener("click", exportCSV);
+reportBtn.addEventListener("click", () => reportModal.showModal());
+tkaBtn.addEventListener("click", () => tkaModal.showModal());
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.getElementById(button.dataset.close).close();
+  });
+});
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = button.dataset.tab;
+
+    document.querySelectorAll("[data-tab]").forEach(tabButton => {
+      tabButton.classList.toggle("active", tabButton === button);
+    });
+
+    document.querySelectorAll(".tab-panel").forEach(panel => {
+      const isActive = panel.id === `${target}Tab`;
+      panel.hidden = !isActive;
+      panel.classList.toggle("active", isActive);
+    });
+
+    if (target === "rapor") {
+      drawChart();
+    } else {
+      drawComparisonChart();
+    }
+  });
+});
+
+document.querySelectorAll("[data-series]").forEach(input => {
+  input.closest(".comparison-toggle").classList.add("is-active");
+  input.addEventListener("change", () => {
+    comparisonVisibility[input.dataset.series] = input.checked;
+    input.closest(".comparison-toggle").classList.toggle("is-active", input.checked);
+    drawComparisonChart();
+  });
+});
 
 csvFile.addEventListener("change", importCSV);
 
@@ -83,12 +200,41 @@ csvFile.addEventListener("change", importCSV);
 function renderTables() {
   const eBody = document.getElementById("phaseE");
   const fBody = document.getElementById("phaseF");
+  const tkaBody = document.getElementById("tkaSubjects");
 
   eBody.innerHTML = "";
   fBody.innerHTML = "";
+  tkaBody.innerHTML = "";
+
+  tka.forEach((subject, i) => {
+    const tr = document.createElement("tr");
+    const numberCell = document.createElement("td");
+    numberCell.textContent = i + 1;
+    tr.appendChild(numberCell);
+
+    const nameCell = document.createElement("td");
+    const name = document.createElement("span");
+    name.className = "subject-name";
+    name.textContent = subject[0];
+    nameCell.appendChild(name);
+    tr.appendChild(nameCell);
+
+    const valueCell = document.createElement("td");
+    valueCell.appendChild(createTKAInput(i, subject[1]));
+    tr.appendChild(valueCell);
+
+    const categoryCell = document.createElement("td");
+    categoryCell.appendChild(createTKACategoryBadge(subject[1]));
+    tr.appendChild(categoryCell);
+
+    tkaBody.appendChild(tr);
+  });
 
   phaseE.forEach((subject, i) => {
     const tr = document.createElement("tr");
+    const numberCell = document.createElement("td");
+    numberCell.textContent = i + 1;
+    tr.appendChild(numberCell);
 
     const nameCell = document.createElement("td");
 
@@ -120,6 +266,9 @@ function renderTables() {
 
   phaseF.forEach((subject, i) => {
     const tr = document.createElement("tr");
+    const numberCell = document.createElement("td");
+    numberCell.textContent = i + 1;
+    tr.appendChild(numberCell);
 
     const nameCell = document.createElement("td");
 
@@ -148,6 +297,287 @@ function renderTables() {
 
     fBody.appendChild(tr);
   });
+
+  renderReadOnlyTables();
+}
+
+function renderReadOnlyTables() {
+  const eBody = document.getElementById("phaseEView");
+  const fBody = document.getElementById("phaseFView");
+  const tkaBody = document.getElementById("tkaSubjectsView");
+
+  eBody.innerHTML = "";
+  fBody.innerHTML = "";
+  tkaBody.innerHTML = "";
+
+  function appendReportRows(body, data) {
+    data.forEach((subject, index) => {
+      const tr = document.createElement("tr");
+      const numberCell = document.createElement("td");
+      numberCell.textContent = index + 1;
+      tr.appendChild(numberCell);
+
+      const nameCell = document.createElement("td");
+      const name = document.createElement("span");
+      name.className = "subject-name";
+      name.textContent = subject[0];
+      nameCell.appendChild(name);
+
+      if (excluded.includes(subject[0])) {
+        const tag = document.createElement("span");
+        tag.className = "excluded-tag";
+        tag.textContent = "Non-eligible";
+        nameCell.appendChild(tag);
+      }
+
+      tr.appendChild(nameCell);
+      subject[1].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value ?? "-";
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  appendReportRows(eBody, phaseE);
+  appendReportRows(fBody, phaseF);
+
+  tka.forEach((subject, index) => {
+    const tr = document.createElement("tr");
+    const numberCell = document.createElement("td");
+    numberCell.className = "tka-number-cell";
+    numberCell.textContent = index + 1;
+    tr.appendChild(numberCell);
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = subject[0];
+    tr.appendChild(nameCell);
+
+    const valueCell = document.createElement("td");
+    valueCell.className = "tka-score-cell";
+    valueCell.textContent = formatTKAValue(subject[1]);
+    tr.appendChild(valueCell);
+
+    const categoryCell = document.createElement("td");
+    categoryCell.appendChild(createTKACategoryBadge(subject[1]));
+    tr.appendChild(categoryCell);
+    tkaBody.appendChild(tr);
+  });
+}
+
+function formatDifference(value) {
+  if (value === null || !Number.isFinite(Number(value))) return "-";
+  const number = Number(value);
+  const sign = number > 0 ? "+" : "";
+  return sign + number.toFixed(2).replace(".", ",");
+}
+
+function getZScore(value, mean, standardDeviation) {
+  if (
+    value === null ||
+    !Number.isFinite(Number(value)) ||
+    !Number.isFinite(Number(standardDeviation)) ||
+    Number(standardDeviation) <= 0
+  ) {
+    return null;
+  }
+
+  return (Number(value) - mean) / Number(standardDeviation);
+}
+
+function formatZScore(value, score) {
+  if (score === null || score === "" || !Number.isFinite(Number(score))) {
+    return "-";
+  }
+
+  return value === null ? "SD belum ada" : format(value);
+}
+
+function createComparisonCell(value, className = "") {
+  const cell = document.createElement("td");
+  cell.textContent = value;
+  if (className) cell.className = className;
+  return cell;
+}
+
+function renderComparisonTable() {
+  const body = document.getElementById("comparisonRows");
+  body.innerHTML = "";
+
+  tka.forEach((subject, index) => {
+    const name = subject[0];
+    const score = subject[1];
+    const benchmark = tkaBenchmarks[name];
+    const tr = document.createElement("tr");
+
+    tr.appendChild(createComparisonCell(index + 1));
+
+    tr.appendChild(createComparisonCell(name));
+    tr.appendChild(createComparisonCell(score ?? "-"));
+    tr.appendChild(createComparisonCell(benchmark.national.toFixed(2).replace(".", ",")));
+    tr.appendChild(createComparisonCell(formatDifference(score === null ? null : score - benchmark.national)));
+    tr.appendChild(createComparisonCell(formatZScore(
+      getZScore(score, benchmark.national, tkaStandardDeviations.national[name]),
+      score
+    )));
+    tr.appendChild(createComparisonCell(benchmark.province.toFixed(2).replace(".", ",")));
+    tr.appendChild(createComparisonCell(formatDifference(score === null ? null : score - benchmark.province)));
+    tr.appendChild(createComparisonCell(formatZScore(
+      getZScore(score, benchmark.province, tkaStandardDeviations.province[name]),
+      score
+    )));
+    tr.appendChild(createComparisonCell(benchmark.city.toFixed(2).replace(".", ",")));
+    tr.appendChild(createComparisonCell(formatDifference(score === null ? null : score - benchmark.city)));
+    tr.appendChild(createComparisonCell(formatZScore(
+      getZScore(score, benchmark.city, tkaStandardDeviations.city[name]),
+      score
+    )));
+
+    body.appendChild(tr);
+  });
+}
+
+function drawComparisonChart() {
+  const canvas = comparisonChart;
+  const ctx = canvas.getContext("2d");
+  const darkMode = document.body.dataset.theme === "dark";
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+
+  if (!width || !height) return;
+
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const series = [
+    { key: "mine", color: darkMode ? "#FBBF24" : "#F59E0B", textColor: "#1E293B" },
+    { key: "national", color: darkMode ? "#6B8DD6" : "#1E3A8A", textColor: "#FFFFFF" },
+    { key: "province", color: darkMode ? "#60A5FA" : "#2563EB", textColor: "#FFFFFF" },
+    { key: "city", color: darkMode ? "#BFDBFE" : "#DBEAFE", textColor: "#1E293B" }
+  ].filter(item => comparisonVisibility[item.key]);
+
+  if (!series.length) return;
+
+  const labels = tka.map(subject => subject[0]);
+  const values = labels.flatMap(name => {
+    const score = tka.find(subject => subject[0] === name)[1];
+    const benchmark = tkaBenchmarks[name];
+    return [
+      comparisonVisibility.mine ? score : null,
+      comparisonVisibility.national ? benchmark.national : null,
+      comparisonVisibility.province ? benchmark.province : null,
+      comparisonVisibility.city ? benchmark.city : null
+    ].filter(value => value !== null);
+  });
+
+  if (!values.length) return;
+
+  const left = 48;
+  const right = 18;
+  const top = 22;
+  const bottom = 70;
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+  const max = Math.max(800, Math.ceil(Math.max(...values) / 50) * 50 + 50);
+  const min = 0;
+  const y = value => top + ((max - value) / (max - min)) * chartHeight;
+  const groupWidth = chartWidth / labels.length;
+  const barWidth = Math.min(24, (groupWidth * 0.78) / series.length);
+
+  ctx.font = "11px Arial";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
+
+  for (let i = 0; i <= 4; i++) {
+    const value = max - (max * i / 4);
+    const yy = y(value);
+    ctx.beginPath();
+    ctx.strokeStyle = darkMode ? "#3A4658" : "#e8edf5";
+    ctx.moveTo(left, yy);
+    ctx.lineTo(width - right, yy);
+    ctx.stroke();
+    ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
+    ctx.fillText(value.toFixed(0), left - 8, yy);
+  }
+
+  labels.forEach((label, index) => {
+    const benchmark = tkaBenchmarks[label];
+    const score = tka[index][1];
+    const center = left + groupWidth * index + groupWidth / 2;
+    const startX = center - (series.length * barWidth) / 2;
+
+    series.forEach((item, seriesIndex) => {
+      const value = item.key === "mine"
+        ? score
+        : benchmark[item.key];
+
+      if (value === null) return;
+
+      const barHeight = top + chartHeight - y(value);
+      const x = startX + seriesIndex * barWidth;
+      ctx.fillStyle = item.color;
+      ctx.fillRect(x, y(value), Math.max(barWidth - 2, 1), barHeight);
+
+      ctx.font = "10px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = item.textColor;
+      if (barHeight > 24) {
+        ctx.fillText(value.toFixed(0), x + (barWidth - 2) / 2, y(value) + 16);
+      }
+    });
+
+    ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
+    ctx.textBaseline = "top";
+    ctx.fillText(label.replace("Matematika Tingkat Lanjut", "Matematika Tingkat Lanjut"), center, height - bottom + 10);
+  });
+}
+
+function createTKAInput(row, value) {
+  const input = document.createElement("input");
+
+  input.type = "number";
+  input.min = "200";
+  input.max = "800";
+  input.step = "any";
+  input.value = value ?? "";
+  input.setAttribute("aria-label", `Nilai TKA ${tka[row][0]}`);
+
+  input.addEventListener("input", () => {
+    const currentValue = input.value.trim();
+
+    if (currentValue === "") {
+      input.setCustomValidity("");
+      tka[row][1] = null;
+      const categoryBadge = input.closest("tr").querySelector(".tka-category-badge");
+      categoryBadge.className = `tka-category-badge ${getTKACategoryClass(null)}`;
+      categoryBadge.textContent = getTKACategory(null);
+      calculate();
+      return;
+    }
+
+    const number = Number(currentValue);
+
+    if (!Number.isFinite(number) || number < 200 || number > 800) {
+      input.setCustomValidity("Nilai TKA harus antara 200 dan 800.");
+      input.reportValidity();
+      return;
+    }
+
+    input.setCustomValidity("");
+    tka[row][1] = number;
+    const categoryBadge = input.closest("tr").querySelector(".tka-category-badge");
+    categoryBadge.className = `tka-category-badge ${getTKACategoryClass(number)}`;
+    categoryBadge.textContent = getTKACategory(number);
+    calculate();
+  });
+
+  return input;
 }
 
 
@@ -275,6 +705,41 @@ function getSemesterAverage(semester, eligibleOnly = false) {
   return average(values);
 }
 
+function getTKAAverage() {
+  return average(tka.map(subject => subject[1]));
+}
+
+function getTKACategory(value) {
+  if (value === null || value === "" || !Number.isFinite(Number(value))) {
+    return "-";
+  }
+
+  const score = Number(value);
+
+  if (score >= 725) return "Istimewa";
+  if (score >= 600) return "Baik";
+  if (score >= 400) return "Memadai";
+  return "Kurang";
+}
+
+function getTKACategoryClass(value) {
+  const category = getTKACategory(value).toLowerCase();
+  return category === "-" ? "home-badge-empty" : `home-badge-${category}`;
+}
+
+function createTKACategoryBadge(value) {
+  const badge = document.createElement("span");
+  badge.className = `tka-category-badge ${getTKACategoryClass(value)}`;
+  badge.textContent = getTKACategory(value);
+  return badge;
+}
+
+function formatTKAValue(value) {
+  return value === null || value === "" || !Number.isFinite(Number(value))
+    ? "-"
+    : Number(value).toFixed(2);
+}
+
 
 function format(value) {
   return value === null
@@ -304,7 +769,18 @@ function calculate() {
   document.getElementById("totalEligible").textContent =
     format(getAverage(allData, true));
 
+  document.getElementById("tkaAverage").textContent =
+    format(getTKAAverage());
+
+  const tkaCategory = document.getElementById("tkaCategory");
+  const tkaAverage = getTKAAverage();
+  tkaCategory.className = `tka-average-category ${getTKACategoryClass(tkaAverage)}`;
+  tkaCategory.textContent = getTKACategory(tkaAverage);
+
+  renderReadOnlyTables();
+  renderComparisonTable();
   drawChart();
+  drawComparisonChart();
 }
 
 
@@ -315,6 +791,7 @@ function calculate() {
 function drawChart() {
   const canvas = document.getElementById("chart");
   const ctx = canvas.getContext("2d");
+  const darkMode = document.body.dataset.theme === "dark";
 
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -365,19 +842,19 @@ function drawChart() {
   ctx.font = "11px Arial";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#718096";
+  ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
 
   for (let i = 0; i <= 4; i++) {
     const value = min + ((max - min) * i / 4);
     const yy = y(value);
 
     ctx.beginPath();
-    ctx.strokeStyle = "#e8edf5";
+    ctx.strokeStyle = darkMode ? "#3A4658" : "#e8edf5";
     ctx.moveTo(left, yy);
     ctx.lineTo(width - right, yy);
     ctx.stroke();
 
-    ctx.fillStyle = "#718096";
+    ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
     ctx.fillText(value.toFixed(0), left - 8, yy);
   }
 
@@ -386,7 +863,7 @@ function drawChart() {
   ctx.textBaseline = "top";
 
   for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = "#718096";
+    ctx.fillStyle = darkMode ? "#AAB6C6" : "#718096";
     ctx.fillText("S" + (i + 1), x(i), height - bottom + 12);
   }
 
@@ -447,8 +924,8 @@ function drawChart() {
     });
   }
 
-  drawLine(all, "#4969d8", false);
-  drawLine(eligible, "#16865b", true);
+  drawLine(all, darkMode ? "#82A9FF" : "#4969d8", false);
+  drawLine(eligible, darkMode ? "#63D2A4" : "#16865b", true);
 }
 
 
@@ -543,17 +1020,20 @@ function importCSV(event) {
         value.trim().toLowerCase()
       );
 
+      const hasTKAColumn = header.length === 7 && header[6] === "nilai tka";
+
       if (
-        header.length !== 6 ||
+        (header.length !== 6 && !hasTKAColumn) ||
         expected.some((value, i) => header[i] !== value)
       ) {
         throw new Error(
-          "Format kolom tidak sesuai. Gunakan format Mata Pelajaran,S1,S2,S3,S4,S5."
+          "Format kolom tidak sesuai. Gunakan format Mata Pelajaran,S1,S2,S3,S4,S5,Nilai TKA."
         );
       }
 
       const newE = cloneData(initialE);
       const newF = cloneData(initialF);
+      const newTKA = hasTKAColumn ? cloneTKA(initialTKA) : cloneTKA(tka);
 
       const seen = new Set();
 
@@ -563,9 +1043,11 @@ function importCSV(event) {
       for (let i = 1; i < rows.length; i++) {
         const row = rows[i];
 
-        if (row.length !== 6) {
+        const expectedColumns = hasTKAColumn ? 7 : 6;
+
+        if (row.length !== expectedColumns) {
           throw new Error(
-            `Baris ${i + 1}: Jumlah kolom harus tepat 6.`
+            `Baris ${i + 1}: Jumlah kolom harus tepat ${expectedColumns}.`
           );
         }
 
@@ -596,7 +1078,7 @@ function importCSV(event) {
           );
         }
 
-        const values = row.slice(1).map((raw, j) => {
+        const values = row.slice(1, 6).map((raw, j) => {
           const value = raw.trim();
 
           if (value === "" || value === "-") {
@@ -654,6 +1136,31 @@ function importCSV(event) {
           ];
         }
 
+        if (hasTKAColumn) {
+          const tkaIndex = newTKA.findIndex(
+            subject => normalize(subject[0]) === key
+          );
+          const rawTKA = row[6].trim();
+
+          if (rawTKA !== "" && rawTKA !== "-") {
+            if (tkaIndex === -1) {
+              throw new Error(
+                `Baris ${i + 1}: Nilai TKA hanya dapat diisi untuk lima mapel TKA.`
+              );
+            }
+
+            const tkaValue = Number(rawTKA.replace(",", "."));
+
+            if (!Number.isFinite(tkaValue) || tkaValue < 200 || tkaValue > 800) {
+              throw new Error(
+                `Baris ${i + 1}: Nilai TKA pada "${name}" harus antara 200 dan 800.`
+              );
+            }
+
+            newTKA[tkaIndex][1] = tkaValue;
+          }
+        }
+
         seen.add(key);
       }
 
@@ -664,6 +1171,7 @@ function importCSV(event) {
       // Data baru diterapkan hanya setelah seluruh validasi berhasil.
       phaseE = newE;
       phaseF = newF;
+      tka = newTKA;
 
       renderTables();
       calculate();
@@ -695,7 +1203,7 @@ function importCSV(event) {
 
 function exportCSV() {
   const rows = [
-    ["Mata Pelajaran", "S1", "S2", "S3", "S4", "S5"]
+    ["Mata Pelajaran", "S1", "S2", "S3", "S4", "S5", "Nilai TKA"]
   ];
 
   // Gabungkan semua mapel tanpa duplikasi.
@@ -716,13 +1224,15 @@ function exportCSV() {
   subjects.forEach(name => {
     const e = phaseE.find(subject => subject[0] === name);
     const f = phaseF.find(subject => subject[0] === name);
+    const tkaSubject = tka.find(subject => subject[0] === name);
 
     const values = [
       e ? e[1][0] : null,
       e ? e[1][1] : null,
       f ? f[1][0] : null,
       f ? f[1][1] : null,
-      f ? f[1][2] : null
+      f ? f[1][2] : null,
+      tkaSubject ? tkaSubject[1] : null
     ];
 
     rows.push([
@@ -748,7 +1258,7 @@ function exportCSV() {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "nilai-rapor.csv";
+  link.download = "nilai-rapor-dan-tka.csv";
 
   document.body.appendChild(link);
   link.click();
