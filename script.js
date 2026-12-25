@@ -1085,11 +1085,40 @@ function drawChart() {
 // MEMBACA CSV
 // =====================================
 
+function detectCSVDelimiter(text) {
+  const firstLine = String(text)
+    .replace(/^\uFEFF/, "")
+    .split(/\r\n|\n|\r/)
+    .find(line => line.trim() !== "") || "";
+
+  let commaCount = 0;
+  let semicolonCount = 0;
+  let quoted = false;
+
+  for (let i = 0; i < firstLine.length; i++) {
+    const char = firstLine[i];
+    const next = firstLine[i + 1];
+
+    if (char === '"' && quoted && next === '"') {
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (!quoted && char === ",") {
+      commaCount++;
+    } else if (!quoted && char === ";") {
+      semicolonCount++;
+    }
+  }
+
+  return semicolonCount > commaCount ? ";" : ",";
+}
+
 function parseCSV(text) {
   const rows = [];
   let row = [];
   let field = "";
   let quoted = false;
+  const delimiter = detectCSVDelimiter(text);
 
   text = text.replace(/^\uFEFF/, "");
 
@@ -1102,7 +1131,7 @@ function parseCSV(text) {
       i++;
     } else if (char === '"') {
       quoted = !quoted;
-    } else if (char === "," && !quoted) {
+    } else if (char === delimiter && !quoted) {
       row.push(field);
       field = "";
     } else if (
@@ -1195,6 +1224,8 @@ function importCSV(event) {
       const newE = cloneData(initialE);
       const newF = cloneData(initialF);
       const newTKA = cloneTKA(tka);
+      const normalizeCSVValue = value =>
+        String(value ?? "").trim().toLowerCase();
 
       if (hasChoiceColumns) {
         const choiceRow = rows.find(row =>
@@ -1205,17 +1236,35 @@ function importCSV(event) {
           throw new Error("Baris Pilihan TKA tidak ditemukan.");
         }
 
-        const choiceNames = [choiceRow[7].trim(), choiceRow[8].trim()];
+        const choiceNames = [
+          String(choiceRow[7] ?? "").trim(),
+          String(choiceRow[8] ?? "").trim()
+        ];
         const mandatoryNames = new Set(newTKA.slice(0, 3).map(subject => subject[0]));
+        const availableChoices = new Map(
+          tkaOptions.map(subject => [normalizeCSVValue(subject), subject])
+        );
 
         choiceNames.forEach((choiceName, choiceIndex) => {
-          if (isTKAPlaceholder(choiceName)) {
+          const normalizedChoiceName = normalizeCSVValue(choiceName);
+
+          if (
+            !choiceName ||
+            choiceName === "-" ||
+            normalizedChoiceName === "mata pelajaran pilihan 1" ||
+            normalizedChoiceName === "mata pelajaran pilihan 2"
+          ) {
+            choiceNames[choiceIndex] = `Mata Pelajaran Pilihan ${choiceIndex + 1}`;
             return;
           }
 
-          if (!tkaOptions.includes(choiceName) || mandatoryNames.has(choiceName)) {
+          const canonicalChoiceName = availableChoices.get(normalizeCSVValue(choiceName));
+
+          if (!canonicalChoiceName || mandatoryNames.has(canonicalChoiceName)) {
             throw new Error(`Mapel Pilihan ${choiceIndex + 1} tidak tersedia di database TKA.`);
           }
+
+          choiceNames[choiceIndex] = canonicalChoiceName;
         });
 
         if (
@@ -1234,9 +1283,6 @@ function importCSV(event) {
 
       const normalize = value =>
         value.trim().toLowerCase();
-
-      const normalizeCSVValue = value =>
-        String(value ?? "").trim().toLowerCase();
 
       for (let i = 1; i < rows.length; i++) {
         const row = rows[i];
@@ -1445,6 +1491,10 @@ function exportCSV() {
 
   // Mapel pilihan TKA tetap diekspor walaupun tidak ada di rapor.
   tka.forEach(subject => {
+    if (isTKAPlaceholder(subject[0])) {
+      return;
+    }
+
     if (!subjects.includes(subject[0])) {
       subjects.push(subject[0]);
     }
@@ -1466,7 +1516,9 @@ function exportCSV() {
 
     rows.push([
       name,
-      ...values.map(value => value ?? "-")
+      ...values.map(value => value ?? "-"),
+      "-",
+      "-"
     ]);
   });
 
